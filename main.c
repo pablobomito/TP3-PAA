@@ -13,3 +13,9 @@ int main(int argc, char*argv[]) {
 
     return 0;
 }
+
+/*
+
+gcc main.c criptografia/criptografia.c -o p
+
+*/

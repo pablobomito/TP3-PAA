@@ -20,12 +20,14 @@ int criptografia(const char *nomeArquivo, int chave){
     if (!arqEntrada || !arqSaida) return 1;
 
     int c;
+    printf("Texto Criptografado:\n");
     while ((c = fgetc(arqEntrada)) != EOF){
         int i = indice(c);
         if (i >= 0){
             c = caractere((i + chave) % N);
         }
         fputc(c, arqSaida);
+        printf("%c", c);
     }
     
     fclose(arqEntrada);
