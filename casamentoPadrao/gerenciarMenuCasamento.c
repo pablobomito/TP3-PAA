@@ -6,7 +6,7 @@
 
 #include "gerenciarMenuCasamento.h"
 #include "bm_horspool.h"
-// #include "segundo_algoritmo.h" // Descomente quando o colega entregar
+#include "forca_bruta.h"
 
 static void lerLinha(char *string, int tamanho) {
     if (fgets(string, tamanho, stdin) == NULL) {
@@ -98,16 +98,95 @@ static void executarBuscaArquivo(void) {
     printf("  Ocorrencias: %zu | Primeira posicao: %ld | Tempo: %.6f ms\n",
            ocorrenciasBMH, posBMH, tempoBMH);
 
-    /*
-    // Espaco para a chamada do segundo algoritmo da dupla:
-    size_t ocorrenciasAlg2 = 0;
+    size_t ocorrenciasFB = 0;
     clock_gettime(CLOCK_MONOTONIC, &ini);
-    long posAlg2 = segundo_algoritmo_search(texto, n, padrao, m, &ocorrenciasAlg2);
+    long posFB = forca_bruta_search(texto, n, padrao, m, &ocorrenciasFB);
     clock_gettime(CLOCK_MONOTONIC, &fim);
-    double tempoAlg2 = calcularTempoMs(ini, fim);
-    */
+    double tempoFB = calcularTempoMs(ini, fim);
+
+    printf("\n[Forca Bruta]\n");
+    printf("  Tamanho do texto (n): %zu | Tamanho do padrao (m): %zu\n", n, m);
+    printf("  Ocorrencias: %zu | Primeira posicao: %ld | Tempo: %.6f ms\n",
+           ocorrenciasFB, posFB, tempoFB);
 
     free(texto);
+}
+
+typedef long (*FuncaoBusca)(const char *, size_t, const char *, size_t, size_t *);
+
+static double medirBusca(FuncaoBusca busca, const char *texto, size_t n,
+                         const char *padrao, size_t m, long *pos, size_t *total) {
+    struct timespec inicio, fim;
+    clock_gettime(CLOCK_MONOTONIC, &inicio);
+    *pos = busca(texto, n, padrao, m, total);
+    clock_gettime(CLOCK_MONOTONIC, &fim);
+    return calcularTempoMs(inicio, fim);
+}
+
+static void executarBenchmark(void) {
+    const size_t tamanhos[] = {100000, 250000, 500000, 1000000, 2000000};
+    const size_t quantidade = sizeof tamanhos / sizeof tamanhos[0];
+    const size_t maior = tamanhos[quantidade - 1];
+    const int repeticoes = 10;
+    const char padrao[] = "ALGORITMO";
+    const size_t m = sizeof padrao - 1;
+    const char trecho[] = "ESTUDO DE CASAMENTO DE PADROES EM TEXTO. ";
+
+    char *texto = malloc(maior + 1);
+    if (!texto) {
+        fprintf(stderr, "Erro de alocacao de memoria.\n");
+        return;
+    }
+    for (size_t i = 0; i < maior; i++) {
+        texto[i] = trecho[i % (sizeof trecho - 1)];
+    }
+    texto[maior] = '\0';
+    // Uma ocorrencia por bloco de 10000 caracteres.
+    for (size_t i = 0; i + m <= maior; i += 10000) {
+        memcpy(texto + i, padrao, m);
+    }
+
+    FILE *csv = fopen("resultados_benchmark.tmp", "w");
+    if (!csv) {
+        perror("Erro ao criar CSV");
+        free(texto);
+        return;
+    }
+
+    int ok = fprintf(csv, "tamanho_texto,tamanho_padrao,tempo_bmh_ms,tempo_alg2_ms\n") >= 0;
+    for (size_t i = 0; i < quantidade && ok; i++) {
+        size_t n = tamanhos[i];
+        double somaBMH = 0, somaFB = 0;
+        for (int r = 0; r < repeticoes; r++) {
+            long posBMH, posFB;
+            size_t totalBMH, totalFB;
+            // Alterna a ordem para cada algoritmo ser o primeiro em metade dos testes.
+            if (r % 2 == 0) {
+                somaBMH += medirBusca(bm_horspool_search, texto, n, padrao, m, &posBMH, &totalBMH);
+                somaFB += medirBusca(forca_bruta_search, texto, n, padrao, m, &posFB, &totalFB);
+            } else {
+                somaFB += medirBusca(forca_bruta_search, texto, n, padrao, m, &posFB, &totalFB);
+                somaBMH += medirBusca(bm_horspool_search, texto, n, padrao, m, &posBMH, &totalBMH);
+            }
+            if (posBMH != 0 || posFB != 0 || totalBMH != n / 10000 || totalFB != totalBMH) {
+                fprintf(stderr, "Resultado inesperado para n = %zu.\n", n);
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) {
+            ok = fprintf(csv, "%zu,%zu,%.6f,%.6f\n", n, m,
+                         somaBMH / repeticoes, somaFB / repeticoes) >= 0;
+        }
+    }
+    free(texto);
+    if (fclose(csv) != 0) ok = 0;
+    if (!ok || rename("resultados_benchmark.tmp", "resultados_benchmark.csv") != 0) {
+        remove("resultados_benchmark.tmp");
+        fprintf(stderr, "Nao foi possivel concluir o CSV.\n");
+        return;
+    }
+    puts("CSV gerado: resultados_benchmark.csv");
 }
 
 void menuCasamento(void) {
@@ -128,8 +207,7 @@ void menuCasamento(void) {
                 executarBuscaArquivo();
                 break;
             case 2:
-                // Chame aqui a funcao executar_benchmark() que gera o CSV
-                printf("Executando testes de benchmark...\n");
+                executarBenchmark();
                 break;
             case 0:
                 printf("Voltando...\n");

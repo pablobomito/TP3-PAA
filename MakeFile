@@ -6,6 +6,7 @@ SRC = main.c \
       criptografia/criptografia.c \
       criptografia/gerenciarMenu.c \
       casamentoPadrao/bm_horspool.c \
+      casamentoPadrao/forca_bruta.c \
       casamentoPadrao/gerenciarMenuCasamento.c
 
 # Quando o seu colega entregar o 2o algoritmo, adicione-o na lista SRC acima:
