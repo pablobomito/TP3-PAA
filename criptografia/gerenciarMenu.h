@@ -18,6 +18,9 @@ void menuCriptografar(int *chave, int *chaveDefinida);
 // Menu da descriptografacao do texto escolhido
 void menuDescriptografar(int *chave, int *chaveDefinida);
 
+// Menu da criptoanalise (analise de frequencia)
+void menuCriptoanalise(int chave, int chaveDefinida);
+
 // Menu Principal
 void menu(void);
 

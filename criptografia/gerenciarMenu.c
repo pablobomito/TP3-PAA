@@ -11,7 +11,7 @@ static void lerLinha(char *string, int tamanho){
     string[strcspn(string, "\r\n")] = '\0';
 }
 
-// Mostra o prompt com o padrao; Enter vazio mantém o padrao
+// Mostra o prompt com o padrao; Enter vazio mantem o padrao
 static void lerNomeArquivo(const char *prompt, const char *padrao, char *destino, int tamanho){
     printf("%s (padrao: %s): ", prompt, padrao);
     lerLinha(destino, tamanho);
@@ -29,7 +29,6 @@ static int lerInteiro(const char *prompt, int *valor){
     return sscanf(linha, "%d", valor) == 1;
 }
 
-// Opcoes do Menu
 // Menu da escolha da chave (Digitar ou Aleatorizar)
 void escolherChave(int *chave, int *chaveDefinida){
     printf("\n--- Escolher chave ---\n");
@@ -46,7 +45,7 @@ void escolherChave(int *chave, int *chaveDefinida){
         int k;
         printf("A chave deve estar entre 0 e %d.\n", N_CARACTERES_ASCII - 1);
         if (!lerInteiro("Chave: ", &k) || k < 0 || k >= N_CARACTERES_ASCII){
-            printf("Chave inválida.\n");
+            printf("Chave invalida.\n");
             return;
         }
         *chave = k;
@@ -87,8 +86,11 @@ void menuCriptografar(int *chave, int *chaveDefinida){
     }
 
     lerNomeArquivo("Arquivo de saida", "saida.txt", saida, sizeof saida);
-    criptografar(entrada, saida, *chave);
-    printf("\nResultado gravado em '%s'.\n", saida);
+    if (criptografar(entrada, saida, *chave) == 0){
+        printf("\nResultado gravado em '%s'.\n", saida);
+    } else{
+        printf("\nErro ao abrir os arquivos.\n");
+    }
 }
 
 // Menu da descriptografacao do texto escolhido
@@ -104,8 +106,25 @@ void menuDescriptografar(int *chave, int *chaveDefinida){
     }
 
     lerNomeArquivo("Arquivo de saida", "descriptografado.txt", saida, sizeof saida);
-    descriptografar(entrada, saida, *chave);
-    printf("\nResultado gravado em '%s'.\n", saida);
+    if (descriptografar(entrada, saida, *chave) == 0){
+        printf("\nResultado gravado em '%s'.\n", saida);
+    } else{
+        printf("\nErro ao abrir os arquivos.\n");
+    }
+}
+
+// Menu da criptoanalise (analise de frequencia)
+void menuCriptoanalise(int chave, int chaveDefinida){
+    char entrada[TAM_NOME];
+
+    printf("\n--- Criptoanalise (Analise de Frequencia) ---\n");
+    lerNomeArquivo("Arquivo criptografado", "saida.txt", entrada, sizeof entrada);
+
+    if (!chaveDefinida){
+        printf("Aviso: nenhuma chave foi definida ainda (chave atual = 0).\n");
+    }
+
+    ocorrencias(entrada, NULL, chave);
 }
 
 // Menu Principal
@@ -125,6 +144,7 @@ void menu(void){
         printf("1) Escolher a chave\n");
         printf("2) Criptografar arquivo\n");
         printf("3) Descriptografar arquivo\n");
+        printf("4) Criptoanalise (descobrir chave)\n");
         printf("0) Sair\n");
 
         if (!lerInteiro("Opcao: ", &opcao)) opcao = -1;
@@ -133,6 +153,7 @@ void menu(void){
             case 1: escolherChave(&chave, &chaveDefinida); break;
             case 2: menuCriptografar(&chave, &chaveDefinida); break;
             case 3: menuDescriptografar(&chave, &chaveDefinida); break;
+            case 4: menuCriptoanalise(chave, chaveDefinida); break;
             case 0: printf("Encerrando...\n"); break;
             default: printf("Opcao invalida.\n");
         }
