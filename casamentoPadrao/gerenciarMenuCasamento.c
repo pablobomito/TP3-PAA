@@ -1,4 +1,30 @@
-#define _POSIX_C_SOURCE 199309L
+#ifdef _WIN32
+    #include <windows.h>
+    typedef LARGE_INTEGER TempoPontual;
+    static void marcarTempo(TempoPontual *t) {
+        QueryPerformanceCounter(t);
+    }
+    static double calcularTempoMs(TempoPontual inicio, TempoPontual fim) {
+        LARGE_INTEGER freq;
+        QueryPerformanceFrequency(&freq);
+        return ((double)(fim.QuadPart - inicio.QuadPart) * 1000.0) / (double)freq.QuadPart;
+    }
+#else
+    #define _POSIX_C_SOURCE 199309L
+    #include <time.h>
+    typedef struct timespec TempoPontual;
+    static void marcarTempo(TempoPontual *t) {
+        clock_gettime(CLOCK_MONOTONIC, t);
+    }
+    static double calcularTempoMs(TempoPontual inicio, TempoPontual fim) {
+        double seg = (double)(fim.tv_sec - inicio.tv_sec);
+        double nseg = (double)(fim.tv_nsec - inicio.tv_nsec);
+        return (seg * 1000.0) + (nseg / 1e6);
+    }
+#endif
+
+#include "gerenciarMenuCasamento.h"
+#include "bm_horspool.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,12 +80,6 @@ static char *lerArquivoTexto(const char *caminho, size_t *tamanhoOut) {
     return buffer;
 }
 
-static double calcularTempoMs(struct timespec inicio, struct timespec fim) {
-    double seg = (double)(fim.tv_sec - inicio.tv_sec);
-    double nseg = (double)(fim.tv_nsec - inicio.tv_nsec);
-    return (seg * 1000.0) + (nseg / 1e6);
-}
-
 static void executarBuscaArquivo(void) {
     char nomeArquivo[512];
     char padrao[1024];
@@ -88,9 +108,10 @@ static void executarBuscaArquivo(void) {
     struct timespec ini, fim;
 
     // Medicao estrita do casamento exato (leitura do arquivo fica de fora)
-    clock_gettime(CLOCK_MONOTONIC, &ini);
+
+    marcarTempo(&ini);
     long posBMH = bm_horspool_search(texto, n, padrao, m, &ocorrenciasBMH);
-    clock_gettime(CLOCK_MONOTONIC, &fim);
+    marcarTempo(&fim);
     double tempoBMH = calcularTempoMs(ini, fim);
 
     printf("\n[Boyer-Moore-Horspool]\n");
@@ -99,9 +120,9 @@ static void executarBuscaArquivo(void) {
            ocorrenciasBMH, posBMH, tempoBMH);
 
     size_t ocorrenciasFB = 0;
-    clock_gettime(CLOCK_MONOTONIC, &ini);
+    marcarTempo(&ini);
     long posFB = forca_bruta_search(texto, n, padrao, m, &ocorrenciasFB);
-    clock_gettime(CLOCK_MONOTONIC, &fim);
+    marcarTempo(&fim);
     double tempoFB = calcularTempoMs(ini, fim);
 
     printf("\n[Forca Bruta]\n");
@@ -117,9 +138,9 @@ typedef long (*FuncaoBusca)(const char *, size_t, const char *, size_t, size_t *
 static double medirBusca(FuncaoBusca busca, const char *texto, size_t n,
                          const char *padrao, size_t m, long *pos, size_t *total) {
     struct timespec inicio, fim;
-    clock_gettime(CLOCK_MONOTONIC, &inicio);
+    marcarTempo(&inicio);
     *pos = busca(texto, n, padrao, m, total);
-    clock_gettime(CLOCK_MONOTONIC, &fim);
+    marcarTempo(&fim);
     return calcularTempoMs(inicio, fim);
 }
 
