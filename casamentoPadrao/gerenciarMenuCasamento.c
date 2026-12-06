@@ -105,7 +105,7 @@ static void executarBuscaArquivo(void) {
 
     size_t m = strlen(padrao);
     size_t ocorrenciasBMH = 0;
-    struct timespec ini, fim;
+    TempoPontual ini, fim;
 
     // Medicao estrita do casamento exato (leitura do arquivo fica de fora)
 
@@ -126,9 +126,9 @@ static void executarBuscaArquivo(void) {
     double tempoFB = calcularTempoMs(ini, fim);
 
     printf("\n[Forca Bruta]\n");
-    printf("  Tamanho do texto (n): %zu | Tamanho do padrao (m): %zu\n", n, m);
-    printf("  Ocorrencias: %zu | Primeira posicao: %ld | Tempo: %.6f ms\n",
-           ocorrenciasFB, posFB, tempoFB);
+    printf("  Tamanho do texto (n): %lu | Tamanho do padrao (m): %lu\n", (unsigned long)n, (unsigned long)m);
+    printf("  Ocorrencias: %lu | Primeira posicao: %ld | Tempo: %.6f ms\n",
+           (unsigned long)ocorrenciasFB, posFB, tempoFB);
 
     free(texto);
 }
@@ -137,11 +137,11 @@ typedef long (*FuncaoBusca)(const char *, size_t, const char *, size_t, size_t *
 
 static double medirBusca(FuncaoBusca busca, const char *texto, size_t n,
                          const char *padrao, size_t m, long *pos, size_t *total) {
-    struct timespec inicio, fim;
-    marcarTempo(&inicio);
+    TempoPontual ini, fim;
+    marcarTempo(&ini);
     *pos = busca(texto, n, padrao, m, total);
     marcarTempo(&fim);
-    return calcularTempoMs(inicio, fim);
+    return calcularTempoMs(ini, fim);
 }
 
 static void executarBenchmark(void) {
@@ -190,13 +190,13 @@ static void executarBenchmark(void) {
                 somaBMH += medirBusca(bm_horspool_search, texto, n, padrao, m, &posBMH, &totalBMH);
             }
             if (posBMH != 0 || posFB != 0 || totalBMH != n / 10000 || totalFB != totalBMH) {
-                fprintf(stderr, "Resultado inesperado para n = %zu.\n", n);
+                fprintf(stderr, "Resultado inesperado para n = %lu.\n", (unsigned long)n);
                 ok = 0;
                 break;
             }
         }
         if (ok) {
-            ok = fprintf(csv, "%zu,%zu,%.6f,%.6f\n", n, m,
+            ok = fprintf(csv, "%lu,%lu,%.6f,%.6f\n", (unsigned long)n, (unsigned long)m,
                          somaBMH / repeticoes, somaFB / repeticoes) >= 0;
         }
     }
