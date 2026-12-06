@@ -33,7 +33,7 @@ int main(void) {
                 menuCasamento();
                 break;
             case 2:
-                menu(); // Chama diretamente o menu da pasta criptografia/
+                menuCesar();
                 break;
             case 0:
                 printf("Programa finalizado.\n");

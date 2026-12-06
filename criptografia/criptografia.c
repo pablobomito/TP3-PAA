@@ -72,7 +72,7 @@ int descriptografar(const char *entrada, const char *saida, int chave){
     return 0;
 }
 
-int ocorrencias(const char *cripto, const char *saida, int chave){
+int ocorrencias(const char *cripto, int chave){
     FILE *arqEntrada = fopen(cripto, "rb");
     if (!arqEntrada) return 1;
 

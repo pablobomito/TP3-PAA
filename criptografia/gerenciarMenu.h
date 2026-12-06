@@ -22,6 +22,6 @@ void menuDescriptografar(int *chave, int *chaveDefinida);
 void menuCriptoanalise(int chave, int chaveDefinida);
 
 // Menu Principal
-void menu(void);
+void menuCesar(void);
 
 #endif
