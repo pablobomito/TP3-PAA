@@ -115,9 +115,9 @@ static void executarBuscaArquivo(void) {
     double tempoBMH = calcularTempoMs(ini, fim);
 
     printf("\n[Boyer-Moore-Horspool]\n");
-    printf("  Tamanho do texto (n): %zu | Tamanho do padrao (m): %zu\n", n, m);
-    printf("  Ocorrencias: %zu | Primeira posicao: %ld | Tempo: %.6f ms\n",
-           ocorrenciasBMH, posBMH, tempoBMH);
+    printf("  Tamanho do texto (n): %lu | Tamanho do padrao (m): %lu\n", (unsigned long)n, (unsigned long)m);
+    printf("  Ocorrencias: %lu | Primeira posicao: %ld | Tempo: %.6f ms\n",
+           (unsigned long)ocorrenciasBMH, posBMH, tempoBMH);
 
     size_t ocorrenciasFB = 0;
     marcarTempo(&ini);
