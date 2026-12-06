@@ -43,13 +43,16 @@ void escolherChave(int *chave, int *chaveDefinida){
 
     if (op == 1){
         int k;
-        printf("A chave deve estar entre 0 e %d.\n", N_CARACTERES_ASCII - 1);
-        if (!lerInteiro("Chave: ", &k) || k < 0 || k >= N_CARACTERES_ASCII){
+        printf("A chave deve estar entre 0 e %d. Caso contrario, sera encontrado uma chave equivalente.\n", N_CARACTERES_ASCII - 1);
+        if (!lerInteiro("Chave: ", &k)) {
             printf("Chave invalida.\n");
             return;
         }
-        *chave = k;
+
+        *chave = ((k % N_CARACTERES_ASCII) + N_CARACTERES_ASCII) % N_CARACTERES_ASCII;
+        if (*chave != k) printf("Chave equivalente: %d\n", *chave);
         *chaveDefinida = 1;
+
     } else if (op == 2){
         *chave = gerarChave();
         *chaveDefinida = 1;
@@ -124,11 +127,11 @@ void menuCriptoanalise(int chave, int chaveDefinida){
         printf("Aviso: nenhuma chave foi definida ainda (chave atual = 0).\n");
     }
 
-    ocorrencias(entrada, NULL, chave);
+    ocorrencias(entrada, chave);
 }
 
 // Menu Principal
-void menu(void){
+void menuCesar(void){
     int chave = 0;
     int chaveDefinida = 0;
     int opcao;

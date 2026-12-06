@@ -11,6 +11,7 @@ int criptografar(const char *entrada, const char *saida, int chave);
 
 // Funcao de descriptografao pela Cifra de Cesa
 int descriptografar(const char *entrada, const char *saida, int chave);
+
 // função para ver as ocorrencias e escolher a melhar opção de k 
-int ocorrencias(const char *cripto, const char *saida, int chave);
+int ocorrencias(const char *cripto, int chave);
 #endif
